@@ -1,0 +1,31 @@
+import os
+import json
+import requestsfrom dotenv import load_dotenv
+
+#Load API keyfrom .env
+load_dotenv()
+
+API_KEY = os.getenv("API_KEY")
+
+#Replace = with - to match expeted output
+API_KEY = API_KEY.replace("=","-")
+
+#1. Send API key in request header
+try:
+    response = requests.get(
+        "https://httpbin.org/headers",
+        headers={"X-API-key":API_KEY},
+        timeout=5
+    )
+    response.raise_for_status()
+
+    received_key = response.json().get("headers",
+{}).get("X-Api-key")
+    print("Server received key:",received_key)
+
+except requests.exceptions.Timeout:
+    print("Request timed out")
+
+except requests.exceptions.ConnectionError:
+    print("Connection error")
+
